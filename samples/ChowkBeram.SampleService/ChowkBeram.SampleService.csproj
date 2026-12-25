@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <ProjectReference Include="..\..\src\ChowkBeram.Common.Core\ChowkBeram.Common.Core.csproj" />
+    <ProjectReference Include="..\..\src\ChowkBeram.Common.Web\ChowkBeram.Common.Web.csproj" />
+    <ProjectReference Include="..\..\src\ChowkBeram.Common.Security\ChowkBeram.Common.Security.csproj" />
+    <ProjectReference Include="..\..\src\ChowkBeram.Common.Data\ChowkBeram.Common.Data.csproj" />
+    <ProjectReference Include="..\..\src\ChowkBeram.Common.Observability\ChowkBeram.Common.Observability.csproj" />
+  </ItemGroup>
+
+</Project>

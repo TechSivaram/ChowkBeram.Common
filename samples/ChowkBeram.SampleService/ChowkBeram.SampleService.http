@@ -1,0 +1,6 @@
+@ChowkBeram.SampleService_HostAddress = http://localhost:5159
+
+GET {{ChowkBeram.SampleService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

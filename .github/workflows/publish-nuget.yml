@@ -1,0 +1,32 @@
+name: Publish private NuGet packages
+on:
+  push:
+    tags: [ 'v*.*.*' ]
+permissions:
+  contents: read
+env:
+  PACKAGE_VERSION: ${{ github.ref_name }}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore ChowkBeram.Common.slnx
+      - run: dotnet build ChowkBeram.Common.slnx --configuration Release --no-restore
+      - run: dotnet test ChowkBeram.Common.slnx --configuration Release --no-build --no-restore
+      - name: Pack libraries
+        shell: bash
+        run: |
+          mkdir -p artifacts/packages
+          for project in src/*/*.csproj; do
+            dotnet pack "$project" --configuration Release --no-build --output artifacts/packages -p:PackageVersion="${PACKAGE_VERSION#v}"
+          done
+      - name: Publish to private feed
+        shell: bash
+        env:
+          NUGET_SOURCE: ${{ secrets.PRIVATE_NUGET_SOURCE }}
+          NUGET_API_KEY: ${{ secrets.PRIVATE_NUGET_API_KEY }}
+        run: dotnet nuget push "artifacts/packages/*.nupkg" --source "$NUGET_SOURCE" --api-key "$NUGET_API_KEY" --skip-duplicate

@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ChowkBeram.Common.Core/ChowkBeram.Common.Core.csproj" />
+    <Project Path="src/ChowkBeram.Common.Web/ChowkBeram.Common.Web.csproj" />
+    <Project Path="src/ChowkBeram.Common.Security/ChowkBeram.Common.Security.csproj" />
+    <Project Path="src/ChowkBeram.Common.Data/ChowkBeram.Common.Data.csproj" />
+    <Project Path="src/ChowkBeram.Common.Http/ChowkBeram.Common.Http.csproj" />
+    <Project Path="src/ChowkBeram.Common.Caching/ChowkBeram.Common.Caching.csproj" />
+    <Project Path="src/ChowkBeram.Common.Messaging/ChowkBeram.Common.Messaging.csproj" />
+    <Project Path="src/ChowkBeram.Common.Storage/ChowkBeram.Common.Storage.csproj" />
+    <Project Path="src/ChowkBeram.Common.Observability/ChowkBeram.Common.Observability.csproj" />
+    <Project Path="src/ChowkBeram.Common.Localization/ChowkBeram.Common.Localization.csproj" />
+    <Project Path="src/ChowkBeram.Common.Testing/ChowkBeram.Common.Testing.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ChowkBeram.Common.Tests/ChowkBeram.Common.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/ChowkBeram.SampleService/ChowkBeram.SampleService.csproj" />
+  </Folder>
+</Solution>

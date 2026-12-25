@@ -1,0 +1,68 @@
+# Build output
+**/bin/
+**/obj/
+**/out/
+artifacts/
+[Bb]uild/
+[Dd]ebug/
+[Rr]elease/
+
+# .NET generated files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.nupkg
+*.snupkg
+*.nuspec
+project.lock.json
+project.fragment.lock.json
+artifacts/**
+
+# Visual Studio / VS Code / Rider
+.vs/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.idea/
+*.DotSettings.user
+
+# Test and coverage output
+TestResults/
+**/TestResults/
+coverage/
+coverage-report/
+*.trx
+*.coverage
+*.coveragexml
+*.opencover.xml
+
+# Logs and diagnostics
+*.log
+*.dmp
+
+# Local configuration and secrets
+appsettings.Local.json
+appsettings.*.Local.json
+secrets.json
+*.pfx
+*.snk
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local tool and package caches
+.paket/
+.store/
+packages/
+.nuget/
+
+# Generated documentation/site output
+docs/_site/
+site/
