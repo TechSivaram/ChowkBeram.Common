@@ -66,3 +66,6 @@ packages/
 # Generated documentation/site output
 docs/_site/
 site/
+
+# Optional repository-local SDK
+/.dotnet/

@@ -1,4 +1,4 @@
-namespace ChowkBeram.Common.Messaging;
+﻿namespace ChowkBeram.Common.Messaging;
 
 public interface IIntegrationMessage
 {

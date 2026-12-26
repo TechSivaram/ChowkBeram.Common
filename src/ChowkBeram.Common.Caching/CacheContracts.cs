@@ -1,4 +1,4 @@
-namespace ChowkBeram.Common.Caching;
+﻿namespace ChowkBeram.Common.Caching;
 
 public interface IDistributedCacheStore
 {

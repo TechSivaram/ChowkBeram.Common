@@ -1,4 +1,4 @@
-using ChowkBeram.Common.Core.Primitives;
+﻿using ChowkBeram.Common.Core.Primitives;
 
 namespace ChowkBeram.Common.Tests;
 
@@ -25,6 +25,7 @@ public sealed class CoreTests
     [Fact]
     public void FailureRejectsNoneErrorAndDefaultResultIsNotSuccess()
     {
+        Assert.Equal("result.uninitialized", default(Result<int>).Error.Code);
         Assert.False(default(Result<int>).IsSuccess);
         Assert.Throws<ArgumentException>(() => Result.Failure<int>(CommonError.None));
     }

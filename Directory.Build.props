@@ -3,15 +3,19 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+    <LangVersion>14.0</LangVersion>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <RepositoryUrl>https://github.com/chowkberam/chowkberam-common</RepositoryUrl>
+    <RepositoryUrl>https://github.com/TechSivaram/ChowkBeram.Common</RepositoryUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Authors>ChowkBeram</Authors>
     <Company>ChowkBeram</Company>
+    <Description>Reusable .NET 10 infrastructure for ChowkBeram services - $(MSBuildProjectName)</Description>
     <Version>1.0.0</Version>
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
     <Deterministic>true</Deterministic>
@@ -22,10 +26,5 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" PrivateAssets="all" />
     <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="/" />
-  </ItemGroup>
-  <!-- Microsoft.AspNetCore.Authentication.JwtBearer currently brings this upstream advisory transitively;
-       keep the audit enabled for all other packages and revisit when the framework dependency is fixed. -->
-  <ItemGroup>
-    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-jhxf-6qff-p2jg" />
   </ItemGroup>
 </Project>

@@ -11,14 +11,14 @@ Provide small, independently consumable NuGet packages that standardize cross-cu
 | Core | Result/error primitives, clock, common contracts | None |
 | Web | ASP.NET Core response/problem details and registration | Core |
 | Security | Authentication/authorization registration and safe current-user access | Core |
-| Data | EF Core conventions, DbContext base, transaction helpers | Core |
+| Data | Npgsql registration for application-owned EF Core DbContext types | Core |
 | Http | Resilient outbound HTTP abstractions and registration | Core |
-| Caching | Cache contracts and decorators | Core |
+| Caching | Cache contracts | Core |
 | Messaging | Message contracts and publisher/consumer contracts | Core |
 | Storage | Blob/object storage contracts | Core |
 | Observability | OpenTelemetry registration and activity conventions | Core |
 | Localization | Culture/request localization helpers | Core |
-| Testing | Test clocks, builders, integration helpers | Common packages (test-only) |
+| Testing | Reserved for shared test helpers | Common packages (test-only) |
 
 The sample service demonstrates composition, not a dependency of any common package.
 
@@ -29,11 +29,14 @@ The sample service demonstrates composition, not a dependency of any common pack
 - Async methods accept `CancellationToken` and avoid blocking calls.
 - PostgreSQL is the production relational target; EF Core provider configuration is owned by the consuming service.
 - OpenTelemetry exports are configured by the host and can be disabled in local development.
-- Security uses framework-provided authentication/authorization and platform cryptography only.
+- ChowkBeram.Common.Security is an OAuth 2.0 resource-server library. An external OIDC provider owns identity, authentication flows, token issuance and signing keys. APIs validate signed JWT access tokens against discovered public keys. See [Security](SECURITY.md).
+- A default Result<T> represents failure with the error code result.uninitialized. Successful results carry CommonError.None.
+- Web accepts one X-Correlation-ID of 1 to 64 ASCII letters, digits, dots, underscores or hyphens. It replaces other values with a generated identifier. Problem Details includes correlationId and the distributed Activity traceId, falling back to the server request identifier when no Activity exists.
+- Web event 1001 captures Method, StatusCode and ElapsedMs with CorrelationId and TraceId in scope. Use structured templates, stable event IDs and service.name. Observability enables trace and span tracking for logs. Observability__Otlp__Enabled enables export of logs, traces and metrics to a trusted collector. Observability__Otlp__Endpoint overrides the destination. Avoid credentials, query strings, personal claims and high-cardinality metric labels.
 
 ## Versioning and packaging
 
-Packages share a centrally managed version and are packed by GitHub Actions on version tags. Publishing targets a private NuGet feed through a repository secret; the workflow never contains credentials.
+CI packs every src project at the shared version and verifies its manifest against central versions. An isolated consumer restores all common packages from the local feed. Pull requests and main builds produce artifacts only. Publishing requires separate approval.
 
 ## Deliberate non-goals
 

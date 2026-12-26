@@ -1,4 +1,4 @@
-namespace ChowkBeram.Common.Core.Abstractions;
+﻿namespace ChowkBeram.Common.Core.Abstractions;
 
 public interface IRequestContext
 {

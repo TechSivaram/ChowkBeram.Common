@@ -1,4 +1,4 @@
-namespace ChowkBeram.Common.Core.Primitives;
+﻿namespace ChowkBeram.Common.Core.Primitives;
 
 public sealed record PageRequest
 {

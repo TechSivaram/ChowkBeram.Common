@@ -14,14 +14,24 @@ This repository contains reusable, production-oriented .NET 10 libraries for Cho
 - Public APIs use nullable reference types, XML documentation where useful, cancellation tokens for async I/O, and `ValueTask` only when it provides a measurable benefit.
 - Configuration comes from environment/configuration providers; credentials and connection strings are never committed.
 
+## Identity and logging
+
+ChowkBeram.Common.Security is an OAuth 2.0 resource-server library. Identity provider responsibilities stay with an external OIDC provider. Keep token issuance, private signing material, passwords and refresh flows outside production code. Only test fixtures may mint disposable tokens. Use the issuer and subject together, declare policies explicitly and opt public routes into anonymous access.
+
+Never log credentials, bearer tokens, request bodies or personal claims. Use structured templates and trace-aware scopes. See docs/SECURITY.md.
+
 ## Quality gates
 
-Run from the repository root:
+Use the SDK pinned in global.json. Supply ConnectionStrings__TestPostgres for a disposable PostgreSQL database and run from the repository root. Use a fresh results directory per run.
 
 ```powershell
-dotnet restore
+dotnet restore -warnaserror
 dotnet build --configuration Release --no-restore
-dotnet test --configuration Release --no-restore
+dotnet test --configuration Release --no-restore --collect:"XPlat Code Coverage" --results-directory artifacts/results
+dotnet format --verify-no-changes --no-restore
+dotnet package list --vulnerable --include-transitive --no-restore
+python eng/coverage.py artifacts/results
+python eng/packages.py
 ```
 
 Warnings are treated as errors in CI. New suppressions require a documented reason in the same change.

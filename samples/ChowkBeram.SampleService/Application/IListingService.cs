@@ -1,4 +1,4 @@
-namespace ChowkBeram.SampleService.Application;
+﻿namespace ChowkBeram.SampleService.Application;
 
 public interface IListingService
 {

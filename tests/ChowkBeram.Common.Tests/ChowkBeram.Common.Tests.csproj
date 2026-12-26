@@ -16,7 +16,7 @@
     <ProjectReference Include="..\..\src\ChowkBeram.Common.Web\ChowkBeram.Common.Web.csproj" />
     <ProjectReference Include="..\..\src\ChowkBeram.Common.Data\ChowkBeram.Common.Data.csproj" />
     <ProjectReference Include="..\..\src\ChowkBeram.Common.Observability\ChowkBeram.Common.Observability.csproj" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" />
     <ProjectReference Include="..\..\src\ChowkBeram.Common.Security\ChowkBeram.Common.Security.csproj" />
     <ProjectReference Include="..\..\src\ChowkBeram.Common.Http\ChowkBeram.Common.Http.csproj" />
   </ItemGroup>

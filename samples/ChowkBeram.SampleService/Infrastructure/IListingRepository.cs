@@ -1,4 +1,4 @@
-namespace ChowkBeram.SampleService.Infrastructure;
+﻿namespace ChowkBeram.SampleService.Infrastructure;
 
 public interface IListingRepository
 {

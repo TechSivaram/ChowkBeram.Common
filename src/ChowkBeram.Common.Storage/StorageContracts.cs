@@ -1,4 +1,4 @@
-namespace ChowkBeram.Common.Storage;
+﻿namespace ChowkBeram.Common.Storage;
 
 public sealed record StorageObject(string Key, string ContentType, long Length);
 

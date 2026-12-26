@@ -1,4 +1,4 @@
-using ChowkBeram.Common.Observability;
+﻿using ChowkBeram.Common.Observability;
 using ChowkBeram.Common.Security;
 using ChowkBeram.Common.Web;
 using ChowkBeram.SampleService.Application;
@@ -31,7 +31,7 @@ app.UseChowkBeramWeb();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapControllers();
-app.MapHealthChecks("/health");
+app.MapControllers().RequireAuthorization("Listings.Read");
+app.MapHealthChecks("/health").AllowAnonymous();
 
 app.Run();

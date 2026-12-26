@@ -1,31 +1,51 @@
 name: CI
 on:
+  workflow_call:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
 permissions:
   contents: read
 jobs:
-  build-test:
-    runs-on: ubuntu-latest
+  verify:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: fixture
+          POSTGRES_DB: testdb
+          POSTGRES_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - '127.0.0.1:5432:5432'
+        options: >-
+          --health-cmd "pg_isready -U fixture -d testdb"
+          --health-interval 5s --health-timeout 5s --health-retries 12
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7.0.1
         with:
-          dotnet-version: '10.0.x'
-      - run: dotnet restore ChowkBeram.Common.slnx
-      - run: dotnet build ChowkBeram.Common.slnx --configuration Release --no-restore
-      - run: dotnet format ChowkBeram.Common.slnx --verify-no-changes --no-restore
-      - run: dotnet list ChowkBeram.Common.slnx package --vulnerable --include-transitive
-      - run: dotnet test ChowkBeram.Common.slnx --configuration Release --no-build --no-restore --collect:"XPlat Code Coverage" --logger "trx;LogFileName=test-results.trx"
-      - run: dotnet pack ChowkBeram.Common.slnx --configuration Release --no-build --no-restore --output artifacts/packages
-      - uses: actions/upload-artifact@v4
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6.1.0
         with:
-          name: test-and-coverage-results
-          path: |
-            **/TestResults/**
-            **/coverage.cobertura.xml
-      - uses: actions/upload-artifact@v4
+          global-json-file: global.json
+      - run: dotnet restore -warnaserror
+      - run: dotnet build -c Release --no-restore -warnaserror
+      - run: dotnet format --verify-no-changes --no-restore
+      - name: Audit direct and transitive packages
+        run: |
+          mkdir -p artifacts
+          dotnet package list --vulnerable --include-transitive --no-restore --format json > artifacts/audit.json
+          cat artifacts/audit.json
+          jq -e '(.projects | length > 0) and ([.. | objects | .vulnerabilities? // empty | .[]] | length == 0)' artifacts/audit.json
+      - name: Run unit and integration tests
+        env:
+          ConnectionStrings__TestPostgres: Host=127.0.0.1;Database=testdb;Username=fixture;Password=${{ github.run_id }}-${{ github.run_attempt }}
+        run: dotnet test -c Release --no-build --no-restore --collect:"XPlat Code Coverage" --logger trx --results-directory artifacts/results
+      - run: python3 eng/coverage.py artifacts/results
+      - run: python3 eng/packages.py
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
         with:
-          name: nuget-packages
-          path: artifacts/packages/*.nupkg
+          name: verification
+          path: artifacts/
+          if-no-files-found: error

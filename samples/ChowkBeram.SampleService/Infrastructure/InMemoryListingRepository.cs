@@ -1,4 +1,4 @@
-namespace ChowkBeram.SampleService.Infrastructure;
+﻿namespace ChowkBeram.SampleService.Infrastructure;
 
 internal sealed class InMemoryListingRepository : IListingRepository
 {

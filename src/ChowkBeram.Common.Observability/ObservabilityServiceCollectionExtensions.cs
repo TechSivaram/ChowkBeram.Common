@@ -1,8 +1,10 @@
+﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Configuration;
 
 namespace ChowkBeram.Common.Observability;
 
@@ -16,12 +18,23 @@ public static class ObservabilityServiceCollectionExtensions
         Action<MeterProviderBuilder>? configureMetrics = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(serviceName);
-        var resource = ResourceBuilder.CreateDefault().AddService(serviceName);
+        services.AddLogging(logging =>
+        {
+            logging.Configure(options => options.ActivityTrackingOptions = ActivityTrackingOptions.TraceId |
+                ActivityTrackingOptions.SpanId | ActivityTrackingOptions.ParentId);
+            logging.AddOpenTelemetry(options =>
+            {
+                options.IncludeScopes = true;
+                options.SetResourceBuilder(ResourceBuilder.CreateDefault().AddService(serviceName));
+                if (configuration?.GetValue<bool>("Observability:Otlp:Enabled") == true)
+                    options.AddOtlpExporter(exporter => SetOtlpEndpoint(exporter, configuration));
+            });
+        });
         var openTelemetry = services.AddOpenTelemetry().ConfigureResource(r => r.AddService(serviceName));
 
         openTelemetry.WithTracing(tracing =>
         {
-            tracing.SetResourceBuilder(resource)
+            tracing
                 .AddAspNetCoreInstrumentation()
                 .AddHttpClientInstrumentation();
             if (configuration?.GetValue<bool>("Observability:Otlp:Enabled") == true)
@@ -31,7 +44,7 @@ public static class ObservabilityServiceCollectionExtensions
 
         openTelemetry.WithMetrics(metrics =>
         {
-            metrics.SetResourceBuilder(resource)
+            metrics
                 .AddAspNetCoreInstrumentation()
                 .AddRuntimeInstrumentation();
             if (configuration?.GetValue<bool>("Observability:Otlp:Enabled") == true)

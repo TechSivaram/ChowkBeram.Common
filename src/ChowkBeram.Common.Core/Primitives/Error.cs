@@ -1,4 +1,4 @@
-namespace ChowkBeram.Common.Core.Primitives;
+﻿namespace ChowkBeram.Common.Core.Primitives;
 
 public sealed record CommonError
 {
@@ -11,5 +11,6 @@ public sealed record CommonError
     public string Code { get; }
     public string Message { get; }
 
+    internal static readonly CommonError Uninitialized = new("result.uninitialized", "Result was not initialized.");
     public static readonly CommonError None = new("none", "No error.");
 }

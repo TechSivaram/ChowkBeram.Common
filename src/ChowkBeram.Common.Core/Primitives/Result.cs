@@ -1,16 +1,17 @@
-namespace ChowkBeram.Common.Core.Primitives;
+﻿namespace ChowkBeram.Common.Core.Primitives;
 
 public readonly struct Result<T>
 {
     private Result(T? value, CommonError error, bool isSuccess)
     {
         Value = value;
-        Error = error;
+        _error = error;
         IsSuccess = isSuccess;
     }
 
     public T? Value { get; }
-    public CommonError Error { get; }
+    private readonly CommonError? _error;
+    public CommonError Error => _error ?? CommonError.Uninitialized;
     public bool IsSuccess { get; }
 
     internal static Result<T> CreateSuccess(T value) => new(value, CommonError.None, true);

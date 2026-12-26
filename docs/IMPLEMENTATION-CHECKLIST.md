@@ -5,7 +5,7 @@
 - [x] Central package management and coding/static-analysis configuration
 - [x] Core primitives and contracts
 - [x] Web integration: Problem Details, correlation/trace IDs, and health checks
-- [x] Security integration: configurable native JWT bearer validation and policies
+- [x] Security integration: external OIDC discovery, access-token validation, authorization and key rotation
 - [x] Data/EF Core integration
 - [x] Observability/OpenTelemetry integration with optional OTLP export
 - [x] Initial unit and integration-style tests with measurable coverage configuration
@@ -18,4 +18,5 @@
 - [ ] Real distributed cache implementation (provider-specific by design)
 - [ ] CI execution in GitHub (workflow is configured; not run locally)
 - [ ] NuGet publication (requires explicit approval and feed credentials)
-- [ ] External PostgreSQL/Testcontainers execution (requires Docker in the verification environment)
+- [x] PostgreSQL transaction test against an isolated local cluster and service configuration for CI
+- [x] In-process HTTP, Web and telemetry verification and package dependency checks

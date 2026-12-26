@@ -1,23 +1,16 @@
-# Review remediation
+# Second remediation
 
-Reviewed commit: `059930c`  
-Status: implementation in progress; no packages are published and no remote changes were pushed.
+## Changes for consumers
 
-| Finding | Corrective action | Affected files | Test evidence | Status |
-| --- | --- | --- | --- | --- |
-| JWT authentication was not registered | Added native `JwtBearer` registration with issuer, audience, signing-key, lifetime and clock-skew validation; policy claims are configuration-driven. | `src/ChowkBeram.Common.Security/CurrentUser.cs`, `Directory.Packages.props`, sample `Program.cs` and settings | Security registration and token integration tests are planned in the test project; build verification is currently blocked by checkout `obj` ACLs. | Implemented; verification pending |
-| Current user could be trusted without authentication | `ICurrentUser` derives identity only from the authenticated `HttpContext.User`; the sample pipeline calls authentication before authorization. | `src/ChowkBeram.Common.Security/CurrentUser.cs`, sample `Program.cs` | Pending host integration test. | Implemented; verification pending |
-| Result/error invariants were weak | `CommonError` validates values; `Result<T>` has an explicit success bit and rejects `CommonError.None` for failures; pagination models enforce bounds. | `src/ChowkBeram.Common.Core/Primitives/*` | `CoreTests` covers default result, invalid failure, and pagination bounds. | Implemented |
-| Problem Details, correlation and trace identifiers were missing | Added centralized Problem Details customization and correlation middleware; exception details remain excluded from production responses. | `src/ChowkBeram.Common.Web/WebServiceCollectionExtensions.cs` | Pending WebApplicationFactory integration test. | Implemented; verification pending |
-| Health checks were missing | Added `AddHealthChecks` and mapped `/health` in the sample. | Web extension and sample `Program.cs` | Pending endpoint integration test. | Implemented; verification pending |
-| PostgreSQL registration/testing was incomplete | Existing configurable Npgsql registration retained; a real PostgreSQL test requires Docker/Testcontainers, which is not available in this verification environment and is recorded as a blocker rather than a fake test. | `src/ChowkBeram.Common.Data/*`, `tests/*` | In-memory provider test currently passes only when build infrastructure is writable; PostgreSQL evidence is pending Docker. | Partially implemented; blocker |
-| HTTP retries were unrestricted | Added `Microsoft.Extensions.Http.Resilience` standard handler and disabled retries for unsafe methods. | `src/ChowkBeram.Common.Http/*` | Registration test pending. | Implemented; verification pending |
-| Observability was incomplete | OpenTelemetry ASP.NET Core, HTTP, runtime metrics and optional configuration-driven OTLP exporters are registered. | `src/ChowkBeram.Common.Observability/*` | Registration test pending. | Implemented; verification pending |
-| CI did not audit/format/package artifacts | CI changes are staged in the workflow plan below; no package publishing is performed. | `.github/workflows/ci.yml` | CI must run on GitHub for hosted evidence. | Pending |
-| Testing package was empty | Removed `UnitTest1.cs`; shared test utilities remain intentionally deferred until their API is justified. | `tests/.../UnitTest1.cs`, `src/ChowkBeram.Common.Testing` | Core tests now contain meaningful assertions. | Partially implemented |
+- ChowkBeram.Common.Security is an OAuth 2.0 resource-server library. Configure a trusted external issuer and API audience. Migrate old scope policies to Scopes and mark public routes explicitly. See [Security](SECURITY.md).
+- Replace inheritance from ChowkBeramDbContext with DbContext. The removed class only forwarded SaveChangesAsync. AddChowkBeramPostgres accepts ordinary EF Core contexts.
+- Handle result.uninitialized when reading a default Result<T>. Treat correlation IDs as untrusted identifiers. Web bounds and normalizes them before error handling and structured logging.
+- Upgrade deployed runtimes to at least 10.0.16 on .NET 10. The earlier Security graph resolved Microsoft.Bcl.Cryptography 10.0.2 through IdentityModel. Central pinning now includes 10.0.16 in the packed manifest. The [advisory](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) is no longer suppressed.
 
-## Verification blockers
+## Local evidence
 
-- `dotnet restore` succeeds with NuGet auditing enabled after documenting the current upstream `Microsoft.Bcl.Cryptography` advisory suppression.
-- Standard build/test commands are currently blocked by pre-existing `obj` files in the checkout being denied for writes by the environment identity. No generated artifacts were deleted.
-- Docker/Testcontainers was not executed because no Testcontainers dependency was retained while its transitive `SSH.NET` advisories remain unresolved; this is an explicit security blocker, not a passing/skipped claim.
+On 2026-12-27 a clean checkout with SDK 10.0.405 and runtime 10.0.16 passed restore, Release compilation with warnings as errors, and formatting verification. All 42 tests passed without skips. Cobertura reported 223/234 lines and 174/224 branches across the six instrumented libraries. The audit covered 13 projects and 82 distinct resolved package/version pairs with no reported vulnerabilities.
+
+ASP.NET Core TestServer exercised the actual bearer handler with a disposable RSA issuer, simulated HTTPS discovery and JWKS responses. PostgreSQL 18 ran on loopback in a disposable cluster. The integration test performed a transactional write and read. HTTP tested retry behavior for GET and POST. Telemetry tests captured a metric and correlated structured log in memory.
+
+The package check inspects each library manifest and runs a consumer using local packages and a fresh dependency cache. GitHub-hosted execution, external provider interoperability and deployment to production remain outside local verification. No packages were published.

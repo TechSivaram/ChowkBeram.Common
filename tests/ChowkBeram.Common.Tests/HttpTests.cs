@@ -1,13 +1,15 @@
+﻿using System.Net;
 using ChowkBeram.Common.Http;
 using Microsoft.Extensions.DependencyInjection;
-using System.Net;
 
 namespace ChowkBeram.Common.Tests;
 
 public sealed class HttpTests
 {
-    [Fact]
-    public async Task DefaultClientDoesNotRetryPostOnServiceUnavailable()
+    [Theory]
+    [InlineData("POST", 1, HttpStatusCode.ServiceUnavailable)]
+    [InlineData("GET", 2, HttpStatusCode.OK)]
+    public async Task RetriesOnlySafeRequests(string method, int calls, HttpStatusCode expected)
     {
         var handler = new UnavailableHandler();
         var services = new ServiceCollection();
@@ -17,10 +19,11 @@ public sealed class HttpTests
 
         using var provider = services.BuildServiceProvider();
         using var client = provider.GetRequiredService<IHttpClientFactory>().CreateClient();
-        using var response = await client.PostAsync(new Uri("https://example.test/"), null);
+        using var request = new HttpRequestMessage(new HttpMethod(method), new Uri("https://example.test/"));
+        using var response = await client.SendAsync(request);
 
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
-        Assert.Equal(1, handler.Calls);
+        Assert.Equal(expected, response.StatusCode);
+        Assert.Equal(calls, handler.Calls);
     }
 
     private sealed class UnavailableHandler : HttpMessageHandler
@@ -30,7 +33,9 @@ public sealed class HttpTests
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Calls++;
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+            var response = new HttpResponseMessage(Calls == 1 ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.OK);
+            response.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromMilliseconds(1));
+            return Task.FromResult(response);
         }
     }
 }
