@@ -4,17 +4,18 @@
 - [x] Solution and repository structure
 - [x] Central package management and coding/static-analysis configuration
 - [x] Core primitives and contracts
-- [x] Web integration
-- [x] Security integration
+- [x] Web integration: Problem Details, correlation/trace IDs, and health checks
+- [x] Security integration: configurable native JWT bearer validation and policies
 - [x] Data/EF Core integration
-- [x] Observability/OpenTelemetry integration
-- [x] Initial unit and integration-style tests
+- [x] Observability/OpenTelemetry integration with optional OTLP export
+- [x] Initial unit and integration-style tests with measurable coverage configuration
 - [x] Sample microservice with API, BL, and DL layers
 - [x] Remaining common library contracts and incremental registrations
-- [x] GitHub Actions CI and versioned private NuGet publishing workflow
+- [x] GitHub Actions CI with audit, format, pack, coverage, and local-feed smoke-test stages
 - [x] Package installation/configuration/usage documentation
 - [ ] Real message broker implementation (provider-specific by design)
 - [ ] Real blob storage implementation (provider-specific by design)
 - [ ] Real distributed cache implementation (provider-specific by design)
 - [ ] CI execution in GitHub (workflow is configured; not run locally)
 - [ ] NuGet publication (requires explicit approval and feed credentials)
+- [ ] External PostgreSQL/Testcontainers execution (requires Docker in the verification environment)

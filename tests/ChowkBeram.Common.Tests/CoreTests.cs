@@ -21,4 +21,20 @@ public sealed class CoreTests
         Assert.False(result.IsSuccess);
         Assert.Equal("sample.failure", result.Error.Code);
     }
+
+    [Fact]
+    public void FailureRejectsNoneErrorAndDefaultResultIsNotSuccess()
+    {
+        Assert.False(default(Result<int>).IsSuccess);
+        Assert.Throws<ArgumentException>(() => Result.Failure<int>(CommonError.None));
+    }
+
+    [Fact]
+    public void PaginationValidatesBoundsAndCalculatesSkip()
+    {
+        var request = new PageRequest(3, 25);
+        Assert.Equal(50, request.Skip);
+        Assert.Throws<ArgumentOutOfRangeException>(() => new PageRequest(0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new PageRequest(1, 501));
+    }
 }

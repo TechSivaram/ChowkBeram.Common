@@ -10,8 +10,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddChowkBeramWeb();
-builder.Services.AddChowkBeramSecurity();
-builder.Services.AddChowkBeramObservability("ChowkBeram.SampleService");
+builder.Services.AddChowkBeramSecurity(builder.Configuration);
+builder.Services.AddChowkBeramObservability("ChowkBeram.SampleService", builder.Configuration);
 builder.Services.AddScoped<IListingService, ListingService>();
 builder.Services.AddSingleton<IListingRepository, InMemoryListingRepository>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -28,8 +28,10 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseChowkBeramWeb();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHealthChecks("/health");
 
 app.Run();
