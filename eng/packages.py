@@ -11,7 +11,8 @@ from xml.sax.saxutils import quoteattr
 root = Path(__file__).resolve().parents[1]
 feed = root / "artifacts/packages"
 feed.mkdir(parents=True, exist_ok=True)
-projects = sorted(root.glob("src/*/*.csproj"))
+projects = sorted(p for p in root.glob("src/*/*.csproj")
+                  if ET.parse(p).findtext(".//IsPackable", "true").lower() != "false")
 versions = {x.get("Include"): x.get("Version")
             for x in ET.parse(root / "Directory.Packages.props").iter("PackageVersion")}
 version = ET.parse(root / "Directory.Build.props").findtext(".//Version")

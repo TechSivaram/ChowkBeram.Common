@@ -28,11 +28,23 @@ jobs:
         with:
           name: verification
           path: artifacts
-      - name: Check release tag matches the verified version
+      - name: Check licensing, package selection and release tag
+        shell: python
         run: |
-          version="$(python3 -c 'import xml.etree.ElementTree as ET; print(ET.parse("Directory.Build.props").findtext(".//Version"))')"
-          test "$GITHUB_REF_NAME" = "v$version"
-          test -f "artifacts/packages/ChowkBeram.Common.Core.$version.nupkg"
+          import os
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          props = ET.parse("Directory.Build.props")
+          if not any(props.findtext(".//" + key, "").strip()
+                     for key in ("PackageLicenseExpression", "PackageLicenseFile")):
+              raise SystemExit("Owner-approved license metadata required")
+          version = props.findtext(".//Version")
+          feed = Path("artifacts/packages")
+          if any(feed.glob("ChowkBeram.Common.Testing.*.nupkg")):
+              raise SystemExit("Testing is excluded from publication")
+          if os.environ["GITHUB_REF_NAME"] != f"v{version}" or not (feed / f"ChowkBeram.Common.Core.{version}.nupkg").is_file():
+              raise SystemExit("Release tag or verified package version mismatch")
       - name: Publish verified packages
         env:
           NUGET_SOURCE: ${{ secrets.PRIVATE_NUGET_SOURCE }}

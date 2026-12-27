@@ -18,7 +18,7 @@ Provide small, independently consumable NuGet packages that standardize cross-cu
 | Storage | Blob/object storage contracts | Core |
 | Observability | OpenTelemetry registration and activity conventions | Core |
 | Localization | Culture/request localization helpers | Core |
-| Testing | Reserved for shared test helpers | Common packages (test-only) |
+| Testing | Reserved for shared test helpers, excluded from packaging | Common packages (test-only) |
 
 The sample service demonstrates composition, not a dependency of any common package.
 
@@ -34,9 +34,11 @@ The sample service demonstrates composition, not a dependency of any common pack
 - Web accepts one X-Correlation-ID of 1 to 64 ASCII letters, digits, dots, underscores or hyphens. It replaces other values with a generated identifier. Problem Details includes correlationId and the distributed Activity traceId, falling back to the server request identifier when no Activity exists.
 - Web event 1001 captures Method, StatusCode and ElapsedMs with CorrelationId and TraceId in scope. Use structured templates, stable event IDs and service.name. Observability enables trace and span tracking for logs. Observability__Otlp__Enabled enables export of logs, traces and metrics to a trusted collector. Observability__Otlp__Endpoint overrides the destination. Avoid credentials, query strings, personal claims and high-cardinality metric labels.
 
+PageRequest uses one-based pages of 1 to 500 items and rejects offsets above Int32.MaxValue. PageResult represents a complete page from a consistent snapshot. Only page 1 is valid for an empty set, with zero total pages. TotalPages uses 64-bit integer arithmetic.
+
 ## Versioning and packaging
 
-CI packs every src project at the shared version and verifies its manifest against central versions. An isolated consumer restores all common packages from the local feed. Pull requests and main builds produce artifacts only. Publishing requires separate approval.
+CI packs every packable src project at the shared version and verifies its manifest against central versions. An isolated consumer restores all publishable common packages from the local feed. Pull requests and main builds produce artifacts only. Publishing requires separate approval.
 
 ## Deliberate non-goals
 

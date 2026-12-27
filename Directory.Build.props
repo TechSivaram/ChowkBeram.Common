@@ -12,11 +12,11 @@
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <RepositoryUrl>https://github.com/TechSivaram/ChowkBeram.Common</RepositoryUrl>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <Authors>ChowkBeram</Authors>
     <Company>ChowkBeram</Company>
     <Description>Reusable .NET 10 infrastructure for ChowkBeram services - $(MSBuildProjectName)</Description>
-    <Version>1.0.0</Version>
+    <Version>0.1.0-preview.1</Version>
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
     <Deterministic>true</Deterministic>
     <PackageTags>chowkberam;dotnet;aspnetcore;common</PackageTags>

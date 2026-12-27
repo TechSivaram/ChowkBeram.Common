@@ -11,7 +11,7 @@ ChowkBeram.Common.Security is an OAuth 2.0 resource-server library. An external 
 Use .NET SDK 10.0.405, Python 3.10+ and a test PostgreSQL database. Set ConnectionStrings__TestPostgres through an environment or secret provider. The integration test uses a transaction and a temporary table. A missing connection fails the full suite. CI supplies PostgreSQL 18. Use a new results directory for each coverage run.
 
 ```powershell
-dotnet restore -warnaserror
+dotnet restore --locked-mode -warnaserror
 dotnet build --configuration Release --no-restore
 dotnet format --verify-no-changes --no-restore
 dotnet package list --vulnerable --include-transitive --no-restore
@@ -22,27 +22,47 @@ python eng/packages.py
 
 The coverage gate requires 85% lines and 70% branches across instrumented assemblies. The package check restores into an empty cache and requires NuGet.org access. To run only the tests independent of PostgreSQL, use `dotnet test -c Release --filter "Database!=Postgres"`.
 
+The repository tracks per-project packages.lock.json files. For an intentional dependency update, run `dotnet restore --force-evaluate`, review the lock-file changes and rerun locked restore. These locks reproduce the repository build. Consuming applications resolve their own dependency graphs.
+
 ## Consume packages
 
-Configure the private NuGet feed in the consuming service's `NuGet.Config` and authenticate using the feed provider. Never commit credentials.
+The proposed first prerelease is `0.1.0-preview.1`. Use the local feed under `artifacts/packages` after verification. Publication and licensing await owner approval. The empty Testing project stays in the solution and is excluded from packaging.
+
+For a .NET 10 ASP.NET Core project without central package management, add these references inside the project element. With central package management, move the versions into Directory.Packages.props.
 
 ```xml
-<PackageReference Include="ChowkBeram.Common.Core" Version="1.0.0" />
-<PackageReference Include="ChowkBeram.Common.Web" Version="1.0.0" />
-<PackageReference Include="ChowkBeram.Common.Data" Version="1.0.0" />
+<ItemGroup>
+  <PackageReference Include="ChowkBeram.Common.Web" Version="0.1.0-preview.1" />
+  <PackageReference Include="ChowkBeram.Common.Security" Version="0.1.0-preview.1" />
+  <PackageReference Include="ChowkBeram.Common.Observability" Version="0.1.0-preview.1" />
+</ItemGroup>
 ```
 
 ```csharp
+using ChowkBeram.Common.Observability;
+using ChowkBeram.Common.Security;
+using ChowkBeram.Common.Web;
+
+var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddChowkBeramWeb();
 builder.Services.AddChowkBeramSecurity(builder.Configuration);
-builder.Services.AddChowkBeramPostgres<MyDbContext>(builder.Configuration);
-builder.Services.AddChowkBeramObservability("catalog-service");
+builder.Services.AddChowkBeramObservability("catalog-service", builder.Configuration);
+
+var app = builder.Build();
+app.UseChowkBeramWeb();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapHealthChecks("/health").AllowAnonymous();
+app.MapGet("/private", () => "Authenticated").RequireAuthorization();
+app.Run();
 ```
 
-Replace the sample authority placeholder and audience with the exact provider issuer and API audience. The sample exposes anonymous health checks and requires the listings.read scope on listings. Set `ConnectionStrings__DefaultConnection` and exporter settings through environment variables or the host's secret/configuration provider. The sample service demonstrates API, application, and data-access composition.
+Set `Security__Jwt__Authority` and `Security__Jwt__Audience` to the exact HTTPS issuer and API audience before starting the service.
+
+The sample service uses a singleton `InMemoryListingRepository` that returns two fixed listings. It has no persistent store and requires no database connection. Health checks allow anonymous access. Reading listings requires the `listings.read` scope. PostgreSQL is exercised separately by the Data integration test.
 
 See [docs/IMPLEMENTATION-CHECKLIST.md](docs/IMPLEMENTATION-CHECKLIST.md) for unfinished provider-specific work.
 
 ## Private releases
 
-After explicit approval, dispatch the publish workflow against a tag matching the central version (for example v1.0.0) and select the approval input. Configure reviewers on the nuget-release environment and supply PRIVATE_NUGET_SOURCE and PRIVATE_NUGET_API_KEY there. The workflow pushes the packages produced by the same verification run. Tag creation alone never publishes.
+After the owner confirms the license, record the approved NuGet license metadata. With explicit release approval, dispatch the publish workflow against a tag matching the central version (for example v0.1.0-preview.1) and select the approval input. Configure reviewers on the nuget-release environment and supply PRIVATE_NUGET_SOURCE and PRIVATE_NUGET_API_KEY there. The workflow pushes the packages produced by the same verification run. Tag creation alone never publishes.

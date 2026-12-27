@@ -25,7 +25,7 @@ Never log credentials, bearer tokens, request bodies or personal claims. Use str
 Use the SDK pinned in global.json. Supply ConnectionStrings__TestPostgres for a disposable PostgreSQL database and run from the repository root. Use a fresh results directory per run.
 
 ```powershell
-dotnet restore -warnaserror
+dotnet restore --locked-mode -warnaserror
 dotnet build --configuration Release --no-restore
 dotnet test --configuration Release --no-restore --collect:"XPlat Code Coverage" --results-directory artifacts/results
 dotnet format --verify-no-changes --no-restore
