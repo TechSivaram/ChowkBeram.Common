@@ -12,17 +12,22 @@ Use .NET SDK 10.0.405, Python 3.10+ and a test PostgreSQL database. Set Connecti
 
 ```powershell
 dotnet restore --locked-mode -warnaserror
+dotnet tool restore
 dotnet build --configuration Release --no-restore
 dotnet format --verify-no-changes --no-restore
 dotnet package list --vulnerable --include-transitive --no-restore
-dotnet test -c Release --no-build --collect:"XPlat Code Coverage" --results-directory artifacts/results
-python eng/coverage.py artifacts/results
+$results = "artifacts/results-$([guid]::NewGuid())"
+dotnet test -c Release --no-build --no-restore --collect:"XPlat Code Coverage;Format=cobertura,opencover" --logger trx --results-directory $results
+python eng/test_coverage.py
+python eng/coverage.py $results
 python eng/packages.py
 ```
 
 The coverage gate requires 85% lines and 70% branches across instrumented assemblies. The package check restores into an empty cache and requires NuGet.org access. To run only the tests independent of PostgreSQL, use `dotnet test -c Release --filter "Database!=Postgres"`.
 
 The repository tracks per-project packages.lock.json files. For an intentional dependency update, run `dotnet restore --force-evaluate`, review the lock-file changes and rerun locked restore. These locks reproduce the repository build. Consuming applications resolve their own dependency graphs.
+
+TRX can duplicate coverage attachments. The gate counts identical copies once and uses the pinned ReportGenerator tool for distinct reports. Keep OpenCover alongside Cobertura so the merger can distinguish individual branch paths. Distinct summary-only reports cannot be safely merged.
 
 ## Consume packages
 

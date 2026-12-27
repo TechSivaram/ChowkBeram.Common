@@ -26,11 +26,14 @@ Use the SDK pinned in global.json. Supply ConnectionStrings__TestPostgres for a 
 
 ```powershell
 dotnet restore --locked-mode -warnaserror
+dotnet tool restore
 dotnet build --configuration Release --no-restore
-dotnet test --configuration Release --no-restore --collect:"XPlat Code Coverage" --results-directory artifacts/results
+$results = "artifacts/results-$([guid]::NewGuid())"
+dotnet test --configuration Release --no-restore --collect:"XPlat Code Coverage;Format=cobertura,opencover" --logger trx --results-directory $results
 dotnet format --verify-no-changes --no-restore
 dotnet package list --vulnerable --include-transitive --no-restore
-python eng/coverage.py artifacts/results
+python eng/test_coverage.py
+python eng/coverage.py $results
 python eng/packages.py
 ```
 

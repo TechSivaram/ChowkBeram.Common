@@ -9,6 +9,8 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
+    env:
+      RESULTS_DIR: artifacts/results-${{ github.run_id }}-${{ github.run_attempt }}
     services:
       postgres:
         image: postgres:18
@@ -29,6 +31,7 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet restore --locked-mode -warnaserror
+      - run: dotnet tool restore
       - run: dotnet build -c Release --no-restore -warnaserror
       - run: dotnet format --verify-no-changes --no-restore
       - name: Audit direct and transitive packages
@@ -40,12 +43,18 @@ jobs:
       - name: Run unit and integration tests
         env:
           ConnectionStrings__TestPostgres: Host=127.0.0.1;Database=testdb;Username=fixture;Password=${{ github.run_id }}-${{ github.run_attempt }}
-        run: dotnet test -c Release --no-build --no-restore --collect:"XPlat Code Coverage" --logger trx --results-directory artifacts/results
-      - run: python3 eng/coverage.py artifacts/results
+        run: |
+          mkdir "${{ env.RESULTS_DIR }}"
+          dotnet test -c Release --no-build --no-restore --collect:"XPlat Code Coverage;Format=cobertura,opencover" --logger trx --results-directory "${{ env.RESULTS_DIR }}"
+      - run: python3 eng/test_coverage.py
+      - run: python3 eng/coverage.py "${{ env.RESULTS_DIR }}"
       - run: python3 eng/packages.py
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: verification
-          path: artifacts/
+          path: |
+            artifacts/audit.json
+            artifacts/packages/
+            ${{ env.RESULTS_DIR }}/
           if-no-files-found: error
