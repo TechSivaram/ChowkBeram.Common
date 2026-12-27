@@ -16,6 +16,9 @@ projects = sorted(p for p in root.glob("src/*/*.csproj")
 versions = {x.get("Include"): x.get("Version")
             for x in ET.parse(root / "Directory.Packages.props").iter("PackageVersion")}
 version = ET.parse(root / "Directory.Build.props").findtext(".//Version")
+license_text = (root / "LICENSE.txt").read_bytes()
+if not license_text.strip():
+    raise ValueError("LICENSE.txt must contain the proprietary terms")
 versions.update({p.stem: version for p in projects})
 
 
@@ -35,6 +38,12 @@ with tempfile.TemporaryDirectory() as temp:
         package = local / f"{name}.{version}.nupkg"
         with zipfile.ZipFile(package) as archive:
             spec = ET.fromstring(archive.read(name + ".nuspec"))
+            licenses = spec.findall("./{*}metadata/{*}license")
+            if (len(licenses) != 1 or licenses[0].get("type") != "file"
+                    or licenses[0].text != "LICENSE.txt"
+                    or archive.namelist().count("LICENSE.txt") != 1
+                    or archive.read("LICENSE.txt") != license_text):
+                raise ValueError(f"{name}: expected the repository LICENSE.txt and file license metadata")
         deps = {d.get("id"): d.get("version") for d in spec.findall(".//{*}dependency")}
         source = ET.parse(project)
         required = {r.get("Include") for r in source.iter("PackageReference")

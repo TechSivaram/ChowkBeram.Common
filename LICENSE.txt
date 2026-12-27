@@ -1,0 +1,43 @@
+ChowkBeram Common Module - Proprietary License
+Copyright (c) 2026 TechSivaram. All rights reserved.
+
+1. Scope and authorization
+
+This license covers TechSivaram's original source code, compiled libraries and
+documentation for the ChowkBeram Common Module (the "Software"). TechSivaram
+retains ownership of the Software and reserves all rights not expressly granted.
+
+2. Permitted use
+
+If TechSivaram has authorized you in writing to work on ChowkBeram, you may
+use, copy, build, test and modify the Software solely to develop, deploy,
+operate and maintain ChowkBeram services for TechSivaram. You may share copies
+through private repositories and package feeds with others who have the same
+authorization. You must preserve this license and applicable notices in copies.
+These permissions are non-exclusive, non-transferable and limited to the
+duration and scope of your authorization.
+
+3. Restrictions
+
+Without separate written permission from TechSivaram, you may not publish,
+sell, sublicense or distribute the Software or modified versions to others,
+or use them for unrelated products or services. Access to a repository or
+package alone does not grant permission to use the Software. These terms do
+not limit rights that applicable law or the hosting platform's terms grant
+independently of this license.
+
+4. Third-party components
+
+Third-party components and dependencies retain their own licenses. This
+license does not replace or restrict rights granted by those licenses.
+You must comply with their applicable terms, including any requirements to
+retain attribution, provide license texts or notices, disclose modifications
+or make corresponding source available.
+
+5. Warranty and liability
+
+To the extent permitted by applicable law, TechSivaram provides the Software
+as is, without express or implied warranties, including merchantability,
+fitness for a particular purpose and non-infringement. To the same extent,
+TechSivaram is not liable for indirect, incidental, special or consequential
+damages arising from use of the Software.

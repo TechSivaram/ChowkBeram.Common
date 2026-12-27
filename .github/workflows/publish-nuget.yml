@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       approve:
-        description: Publish packages for the selected release tag
+        description: Confirm owner review of LICENSE.txt and approval to publish the selected tag
         type: boolean
         required: true
         default: false
@@ -70,6 +70,8 @@ jobs:
                       raise SystemExit(f"License mismatch in {filename}")
                   if license_file and not package.read(license_file).strip():
                       raise SystemExit(f"Empty license in {filename}")
+                  if license_file and package.read(license_file) != Path(license_file).read_bytes():
+                      raise SystemExit(f"License differs from the tagged source in {filename}")
           print(f"Verified all {len(expected)} packages for v{version}")
       - name: Publish verified packages to GitHub Packages
         env:

@@ -31,15 +31,15 @@ TRX can duplicate coverage attachments. The gate counts identical copies once an
 
 ## Consume packages
 
-The proposed first prerelease is `0.1.0-preview.1`. Use the local feed under `artifacts/packages` after verification. Publication and licensing await owner approval. The empty Testing project stays in the solution and is excluded from packaging.
+The proposed prerelease is `0.1.0-preview.2`. Use the local feed under `artifacts/packages` after verification. The empty Testing project stays in the solution and is excluded from packaging.
 
 For a .NET 10 ASP.NET Core project without central package management, add these references inside the project element. With central package management, move the versions into Directory.Packages.props.
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="ChowkBeram.Common.Web" Version="0.1.0-preview.1" />
-  <PackageReference Include="ChowkBeram.Common.Security" Version="0.1.0-preview.1" />
-  <PackageReference Include="ChowkBeram.Common.Observability" Version="0.1.0-preview.1" />
+  <PackageReference Include="ChowkBeram.Common.Web" Version="0.1.0-preview.2" />
+  <PackageReference Include="ChowkBeram.Common.Security" Version="0.1.0-preview.2" />
+  <PackageReference Include="ChowkBeram.Common.Observability" Version="0.1.0-preview.2" />
 </ItemGroup>
 ```
 
@@ -109,8 +109,12 @@ build:
 
 For local development, use a GitHub personal access token (classic) with `read:packages` and an account with package read access. Supply `NuGetPackageSourceCredentials_ChowkBeram` through a secret manager in the format `Username=YOUR_LOGIN;Password=YOUR_TOKEN`. Match the source name's capitalization on Linux. Keep credentials out of source control. See [GitHub's NuGet registry guide](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-nuget-registry).
 
+## Licensing
+
+TechSivaram's ChowkBeram Common Module is proprietary. Review [LICENSE.txt](LICENSE.txt) for the proposed terms governing authorized use and private distribution. Each of the ten packages includes this file at its root. Third-party components retain their own licenses. When distributing an application, review its resolved dependencies and include all required license texts, notices, attributions and source offers.
+
 ## Private releases
 
-Publication remains blocked until the owner approves the license. For approved proprietary terms, include the approved license text in every package and set `PackageLicenseFile` in `Directory.Build.props` to the path inside the package. Configure required reviewers on the `nuget-release` GitHub environment before release.
+Owner review of the exact license text and release approval are pending. Configure required reviewers on the `nuget-release` GitHub environment. After both approvals, manually dispatch **Publish verified private NuGet packages** against `v0.1.0-preview.2` and select the approval checkbox. Creating a tag alone never publishes.
 
-Only after release approval, manually dispatch **Publish verified private NuGet packages** against the approved tag `v0.1.0-preview.1` and select the approval checkbox. Creating a tag alone never publishes. The workflow runs the full CI checks, downloads the verified artifacts and checks the tag, all ten package identities, versions and licenses before uploading. Testing is excluded. Only the publish job gets `packages: write` through the built-in `GITHUB_TOKEN`. No custom feed secrets are needed.
+CI verifies the NuSpec license metadata and compares each packaged license byte for byte with the repository copy. The publish workflow checks the verified artifacts against the tagged source before uploading. Only the publish job gets `packages: write` through the built-in `GITHUB_TOKEN`. No custom feed secrets are needed.

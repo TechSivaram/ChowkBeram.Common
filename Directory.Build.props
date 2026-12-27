@@ -16,7 +16,8 @@
     <Authors>ChowkBeram</Authors>
     <Company>ChowkBeram</Company>
     <Description>Reusable .NET 10 infrastructure for ChowkBeram services - $(MSBuildProjectName)</Description>
-    <Version>0.1.0-preview.1</Version>
+    <Version>0.1.0-preview.2</Version>
+    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
     <Deterministic>true</Deterministic>
     <PackageTags>chowkberam;dotnet;aspnetcore;common</PackageTags>
@@ -26,5 +27,6 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" PrivateAssets="all" />
     <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="/" />
+    <None Include="$(MSBuildThisFileDirectory)$(PackageLicenseFile)" Pack="true" PackagePath="/" />
   </ItemGroup>
 </Project>

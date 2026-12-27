@@ -22,4 +22,5 @@
 - [x] PostgreSQL transaction test against an isolated local cluster and service configuration for CI
 - [x] In-process HTTP, Web and telemetry verification and package dependency checks
 - [x] Prerelease pagination boundaries, locked restore and exclusion of the empty Testing package
-- [ ] Confirm license and approve 0.1.0-preview.1 with the repository owner
+- [x] Configure proprietary file licensing and verify NuSpec metadata and license contents for all ten packages
+- [ ] Obtain owner review of [LICENSE.txt](../LICENSE.txt) and release approval for 0.1.0-preview.2
