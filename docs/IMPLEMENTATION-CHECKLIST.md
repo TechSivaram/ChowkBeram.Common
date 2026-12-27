@@ -17,7 +17,8 @@
 - [ ] Real blob storage implementation (provider-specific by design)
 - [ ] Real distributed cache implementation (provider-specific by design)
 - [ ] CI execution in GitHub (workflow is configured; not run locally)
-- [ ] NuGet publication (requires explicit approval and feed credentials)
+- [x] Manual GitHub Packages workflow with publish-only write permission and ten-package verification
+- [ ] Publish to GitHub Packages after owner approval and configuration of nuget-release reviewers
 - [x] PostgreSQL transaction test against an isolated local cluster and service configuration for CI
 - [x] In-process HTTP, Web and telemetry verification and package dependency checks
 - [x] Prerelease pagination boundaries, locked restore and exclusion of the empty Testing package

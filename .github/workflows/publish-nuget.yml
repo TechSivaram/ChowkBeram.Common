@@ -15,6 +15,9 @@ jobs:
     uses: ./.github/workflows/ci.yml
   publish:
     needs: checks
+    permissions:
+      contents: read
+      packages: write
     runs-on: ubuntu-24.04
     environment: nuget-release
     steps:
@@ -28,25 +31,54 @@ jobs:
         with:
           name: verification
           path: artifacts
-      - name: Check licensing, package selection and release tag
+      - name: Verify release tag, complete package set and approved license
         shell: python
         run: |
           import os
           import xml.etree.ElementTree as ET
           from pathlib import Path
+          from zipfile import ZipFile
 
           props = ET.parse("Directory.Build.props")
-          if not any(props.findtext(".//" + key, "").strip()
-                     for key in ("PackageLicenseExpression", "PackageLicenseFile")):
-              raise SystemExit("Owner-approved license metadata required")
           version = props.findtext(".//Version")
+          if not version or os.environ["GITHUB_REF"] != f"refs/tags/v{version}":
+              raise SystemExit(f"Expected release tag v{version}")
+
+          components = ("Core", "Web", "Security", "Data", "Http", "Caching",
+                        "Messaging", "Storage", "Observability", "Localization")
+          expected = {f"ChowkBeram.Common.{name}.{version}.nupkg": f"ChowkBeram.Common.{name}"
+                      for name in components}
           feed = Path("artifacts/packages")
-          if any(feed.glob("ChowkBeram.Common.Testing.*.nupkg")):
-              raise SystemExit("Testing is excluded from publication")
-          if os.environ["GITHUB_REF_NAME"] != f"v{version}" or not (feed / f"ChowkBeram.Common.Core.{version}.nupkg").is_file():
-              raise SystemExit("Release tag or verified package version mismatch")
-      - name: Publish verified packages
+          actual = {path.name for path in feed.glob("*.nupkg")}
+          if actual != expected.keys():
+              raise SystemExit(f"Missing: {sorted(expected.keys() - actual)}. "
+                               f"Unexpected: {sorted(actual - expected.keys())}")
+
+          license_file = props.findtext(".//PackageLicenseFile", "").strip()
+          expression = props.findtext(".//PackageLicenseExpression", "").strip()
+          if not (license_file or expression):
+              raise SystemExit("Owner-approved license metadata required")
+          for filename, package_id in expected.items():
+              with ZipFile(feed / filename) as package:
+                  metadata = ET.fromstring(package.read(package_id + ".nuspec")).find("{*}metadata")
+                  if (metadata is None or metadata.findtext("{*}id") != package_id
+                          or metadata.findtext("{*}version") != version):
+                      raise SystemExit(f"Package identity mismatch in {filename}")
+                  license = metadata.find("{*}license")
+                  if (license is None or license.text != (license_file or expression)
+                          or license.get("type") != ("file" if license_file else "expression")):
+                      raise SystemExit(f"License mismatch in {filename}")
+                  if license_file and not package.read(license_file).strip():
+                      raise SystemExit(f"Empty license in {filename}")
+          print(f"Verified all {len(expected)} packages for v{version}")
+      - name: Publish verified packages to GitHub Packages
         env:
-          NUGET_SOURCE: ${{ secrets.PRIVATE_NUGET_SOURCE }}
-          NUGET_API_KEY: ${{ secrets.PRIVATE_NUGET_API_KEY }}
-        run: dotnet nuget push "artifacts/packages/*.nupkg" --source "$NUGET_SOURCE" --api-key "$NUGET_API_KEY"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NuGetPackageSourceCredentials_ChowkBeram: Username=${{ github.actor }};Password=${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          dotnet nuget add source "https://nuget.pkg.github.com/TechSivaram/index.json" \
+            --name ChowkBeram --configfile NuGet.Config
+          for package in artifacts/packages/*.nupkg; do
+            dotnet nuget push "$package" --source ChowkBeram --api-key "$GITHUB_TOKEN" --no-symbols
+          done

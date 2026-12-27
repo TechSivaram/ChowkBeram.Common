@@ -68,6 +68,49 @@ The sample service uses a singleton `InMemoryListingRepository` that returns two
 
 See [docs/IMPLEMENTATION-CHECKLIST.md](docs/IMPLEMENTATION-CHECKLIST.md) for unfinished provider-specific work.
 
+### Restore from GitHub Packages in another private repository
+
+After publication, open each required package's **Package settings → Manage Actions access**. Add the consuming repository with **Read** access, including for transitive packages such as Core. Keep package visibility private. The consuming workflow uses its own repository token.
+
+Merge the following sources and mapping into the consuming repository's `NuGet.Config`. Preserve any other required private sources and mappings. The specific prefix routes ChowkBeram packages to GitHub Packages while public dependencies resolve from NuGet.org.
+
+```xml
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="ChowkBeram" value="https://nuget.pkg.github.com/TechSivaram/index.json" />
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+  </packageSources>
+  <packageSourceMapping>
+    <packageSource key="ChowkBeram"><package pattern="ChowkBeram.Common.*" /></packageSource>
+    <packageSource key="nuget.org"><package pattern="*" /></packageSource>
+  </packageSourceMapping>
+</configuration>
+```
+
+For a consumer with committed NuGet lock files, add the following job under `jobs`. When adding or updating references, regenerate and review the consuming repository's lock files before running locked CI.
+
+```yaml
+build:
+  runs-on: ubuntu-24.04
+  permissions:
+    contents: read
+    packages: read
+  steps:
+    - uses: actions/checkout@v7.0.1
+    - uses: actions/setup-dotnet@v6.1.0
+      with:
+        dotnet-version: '10.0.x'
+    - run: dotnet restore --locked-mode
+      env:
+        NuGetPackageSourceCredentials_ChowkBeram: Username=${{ github.actor }};Password=${{ secrets.GITHUB_TOKEN }}
+    - run: dotnet build -c Release --no-restore
+```
+
+For local development, use a GitHub personal access token (classic) with `read:packages` and an account with package read access. Supply `NuGetPackageSourceCredentials_ChowkBeram` through a secret manager in the format `Username=YOUR_LOGIN;Password=YOUR_TOKEN`. Match the source name's capitalization on Linux. Keep credentials out of source control. See [GitHub's NuGet registry guide](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-nuget-registry).
+
 ## Private releases
 
-After the owner confirms the license, record the approved NuGet license metadata. With explicit release approval, dispatch the publish workflow against a tag matching the central version (for example v0.1.0-preview.1) and select the approval input. Configure reviewers on the nuget-release environment and supply PRIVATE_NUGET_SOURCE and PRIVATE_NUGET_API_KEY there. The workflow pushes the packages produced by the same verification run. Tag creation alone never publishes.
+Publication remains blocked until the owner approves the license. For approved proprietary terms, include the approved license text in every package and set `PackageLicenseFile` in `Directory.Build.props` to the path inside the package. Configure required reviewers on the `nuget-release` GitHub environment before release.
+
+Only after release approval, manually dispatch **Publish verified private NuGet packages** against the approved tag `v0.1.0-preview.1` and select the approval checkbox. Creating a tag alone never publishes. The workflow runs the full CI checks, downloads the verified artifacts and checks the tag, all ten package identities, versions and licenses before uploading. Testing is excluded. Only the publish job gets `packages: write` through the built-in `GITHUB_TOKEN`. No custom feed secrets are needed.
