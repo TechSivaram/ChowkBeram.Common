@@ -16,7 +16,7 @@
     <Authors>ChowkBeram</Authors>
     <Company>ChowkBeram</Company>
     <Description>Reusable .NET 10 infrastructure for ChowkBeram services - $(MSBuildProjectName)</Description>
-    <Version>0.1.0-preview.2</Version>
+    <Version>0.1.0-preview.3</Version>
     <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
     <Deterministic>true</Deterministic>
