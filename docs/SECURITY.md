@@ -8,28 +8,28 @@ Remove local signing secrets and the old Issuer and RequireHttpsMetadata setting
 
 ```json
 {
-  "Security": {
-    "Jwt": {
-      "Authority": "https://issuer.example.invalid",
-      "Audience": "inventory-api",
-      "RoleClaim": "roles",
-      "ScopeClaim": "scope",
-      "ClockSkewSeconds": 30
-    },
-    "Policies": {
-      "Inventory.Read": {
-        "Scopes": ["inventory.read"],
-        "Roles": ["reader", "admin"],
-        "RequiredClaims": ["tenant=example"]
-      }
+    "Security": {
+        "Jwt": {
+            "Authority": "https://issuer.example.invalid",
+            "Audience": "inventory-api",
+            "RoleClaim": "roles",
+            "ScopeClaim": "scope",
+            "ClockSkewSeconds": 30
+        },
+        "Policies": {
+            "Inventory.Read": {
+                "Scopes": ["inventory.read"],
+                "Roles": ["reader", "admin"],
+                "RequiredClaims": ["tenant=example"]
+            }
+        }
     }
-  }
 }
 ```
 
-Set Security__Jwt__Authority to the exact trusted issuer, including any tenant path and trailing slash. Security__Jwt__Audience identifies this API. Optionally set Security__Jwt__MetadataAddress to a trusted HTTPS discovery URL. These URLs must have no credentials, query or fragment. Never derive them from a request. Clock skew is bounded to 0 through 120 seconds. Registration validates local settings at startup. Framework discovery and JWKS retrieval happen on demand. Keep HTTPS egress available for the provider. The framework caches metadata and refreshes on schedule and on unknown signing keys. Allow overlap during rotation. The first request with a new key may receive 401 while refresh completes.
+Set Security**Jwt**Authority to the exact trusted issuer, including any tenant path and trailing slash. Security**Jwt**Audience identifies this API. Optionally set Security**Jwt**MetadataAddress to a trusted HTTPS discovery URL. These URLs must have no credentials, query or fragment. Never derive them from a request. Clock skew is bounded to 0 through 120 seconds. Registration validates local settings at startup. Framework discovery and JWKS retrieval happen on demand. Keep HTTPS egress available for the provider. The framework caches metadata and refreshes on schedule and on unknown signing keys. Allow overlap during rotation. The first request with a new key may receive 401 while refresh completes.
 
-The default requires RFC 9068 access token types at+jwt or application/at+jwt. For a provider that issues generic JWTs with a documented, exclusive purpose claim, set **both** Security__Jwt__AccessTokenClaim and Security__Jwt__AccessTokenValue, for example token_use and access. This replaces the type check with a single exact purpose value. Never choose a claim shared with ID tokens. Providers without an unambiguous access-token convention require a separate review. The API checks signature, exact issuer, audience, lifetime including expiration and any not-before value, and a single nonempty sub. Opaque tokens are unsupported. Offline validation cannot detect every revocation before expiration.
+The default requires RFC 9068 access token types at+jwt or application/at+jwt. For a provider that issues generic JWTs with a documented, exclusive purpose claim, set **both** Security**Jwt**AccessTokenClaim and Security**Jwt**AccessTokenValue, for example token_use and access. This replaces the type check with a single exact purpose value. Never choose a claim shared with ID tokens. Providers without an unambiguous access-token convention require a separate review. The API checks signature, exact issuer, audience, lifetime including expiration and any not-before value, and a single nonempty sub. Opaque tokens are unsupported. Offline validation cannot detect every revocation before expiration.
 
 ## Request pipeline
 
@@ -40,3 +40,15 @@ Inbound mapping is disabled. The stable user key is (iss, sub) from one authenti
 ## Servicing
 
 [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) affects Microsoft.Bcl.Cryptography and .NET runtimes through 10.0.15 on the 10.x line. Central transitive pinning promotes the 10.0.16 dependency into the Security package. Deploy .NET and ASP.NET Core 10.0.16 or a later serviced 10.x patch on every host. Rebuild self-contained applications and container images. SDK selection alone cannot patch independent deployments. CI audits every severity and fails on restore warnings or reported vulnerabilities.
+
+## Development-only HTTP support
+
+HTTP-based OIDC authorities are permitted only when:
+
+- The hosting environment is Development.
+- AllowDevelopmentLoopbackHttp is explicitly enabled.
+- The authority uses a loopback address.
+
+Production and Staging continue to require HTTPS.
+Existing JWT validation requirements remain unchanged.
+

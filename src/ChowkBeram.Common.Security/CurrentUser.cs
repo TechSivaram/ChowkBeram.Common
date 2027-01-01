@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.Extensions.Hosting;
 
 namespace ChowkBeram.Common.Security;
 
@@ -31,13 +32,26 @@ internal sealed class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentU
 
 public static class SecurityServiceCollectionExtensions
 {
-    public static IServiceCollection AddChowkBeramSecurity(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddChowkBeramSecurity(this IServiceCollection services, IConfiguration configuration) =>
+        AddChowkBeramSecurityCore(services, configuration, false);
+
+    public static IServiceCollection AddChowkBeramSecurity(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    {
+        ArgumentNullException.ThrowIfNull(environment);
+        return AddChowkBeramSecurityCore(services, configuration, environment.IsDevelopment());
+    }
+
+    private static IServiceCollection AddChowkBeramSecurityCore(IServiceCollection services, IConfiguration configuration, bool development)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         var jwt = configuration.GetRequiredSection("Security:Jwt")
             .Get<JwtOptions>(options => options.ErrorOnUnknownConfiguration = true);
-        if (jwt is null || !Https(jwt.Authority) ||
-            (jwt.MetadataAddress != null && !Https(jwt.MetadataAddress)) ||
+        var allowHttp = development && jwt?.AllowDevelopmentLoopbackHttp == true;
+        if (jwt is null || (jwt.AllowDevelopmentLoopbackHttp && !development) ||
+            !AllowedUrl(jwt.Authority, allowHttp) ||
+            (jwt.MetadataAddress != null && !AllowedUrl(jwt.MetadataAddress, allowHttp)) ||
+            (allowHttp && (!LoopbackHttp(new Uri(jwt.Authority)) ||
+                (jwt.MetadataAddress != null && !SameOrigin(new Uri(jwt.Authority), new Uri(jwt.MetadataAddress))))) ||
             !Atom(jwt.Audience) || !Atom(jwt.RoleClaim) || !Atom(jwt.ScopeClaim) ||
             string.Equals(jwt.RoleClaim, jwt.ScopeClaim, StringComparison.OrdinalIgnoreCase) || jwt.ClockSkewSeconds is < 0 or > 120 ||
             (jwt.AccessTokenClaim != null && (!Atom(jwt.AccessTokenClaim) || !Atom(jwt.AccessTokenValue) ||
@@ -54,7 +68,9 @@ public static class SecurityServiceCollectionExtensions
             {
                 options.Authority = jwt.Authority;
                 if (jwt.MetadataAddress != null) options.MetadataAddress = jwt.MetadataAddress;
-                options.RequireHttpsMetadata = true;
+                options.RequireHttpsMetadata = !allowHttp;
+                if (allowHttp)
+                    options.BackchannelHttpHandler = new LoopbackBackchannel(new Uri(jwt.Authority));
                 options.RefreshOnIssuerKeyNotFound = true;
                 options.MapInboundClaims = false;
                 options.SaveToken = false;
@@ -98,9 +114,34 @@ public static class SecurityServiceCollectionExtensions
         return services;
     }
 
-    private static bool Https(string value) => Atom(value) &&
-        Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps &&
+    private static bool AllowedUrl(string value, bool allowHttp) => Atom(value) &&
+        Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
+        (uri.Scheme == Uri.UriSchemeHttps || (allowHttp && LoopbackHttp(uri))) &&
         uri.UserInfo.Length == 0 && uri.Fragment.Length == 0 && uri.Query.Length == 0;
+
+    private static bool LoopbackHttp(Uri uri) => uri.Scheme == Uri.UriSchemeHttp &&
+        (uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
+            (System.Net.IPAddress.TryParse(uri.DnsSafeHost, out var address) && System.Net.IPAddress.IsLoopback(address)));
+
+    private static bool SameOrigin(Uri authority, Uri target) =>
+        LoopbackHttp(target) && authority.Scheme == target.Scheme &&
+        authority.Host.Equals(target.Host, StringComparison.OrdinalIgnoreCase) && authority.Port == target.Port &&
+        target.UserInfo.Length == 0 && target.Fragment.Length == 0;
+
+    private sealed class LoopbackBackchannel(Uri authority) : DelegatingHandler(new HttpClientHandler
+    {
+        AllowAutoRedirect = false,
+        UseProxy = false,
+        UseCookies = false
+    })
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            if (request.RequestUri is not { IsAbsoluteUri: true } target || !SameOrigin(authority, target))
+                throw new HttpRequestException("OIDC backchannel must remain on the configured loopback origin.");
+            return base.SendAsync(request, cancellationToken);
+        }
+    }
 
     private static bool Atom(string? value) => !string.IsNullOrWhiteSpace(value) &&
         !value.Any(c => char.IsWhiteSpace(c) || char.IsControl(c));
@@ -161,6 +202,7 @@ public static class SecurityServiceCollectionExtensions
 
 public sealed class JwtOptions
 {
+    public bool AllowDevelopmentLoopbackHttp { get; set; }
     public string Authority { get; set; } = "";
     public string Audience { get; set; } = "";
     public string? MetadataAddress { get; set; }

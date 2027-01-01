@@ -52,6 +52,32 @@ public sealed class SecurityTests
         Assert.Throws<InvalidOperationException>(() => new ServiceCollection().AddChowkBeramSecurity(config));
     }
 
+    [Theory]
+    [InlineData("Development", "http://localhost:3000", true, null, true)]
+    [InlineData("Development", "http://127.0.0.1:3000", true, null, true)]
+    [InlineData("Development", "http://localhost:3000", false, null, false)]
+    [InlineData("Production", "http://localhost:3000", true, null, false)]
+    [InlineData("Staging", "http://localhost:3000", true, null, false)]
+    [InlineData("Development", "http://example.test", true, null, false)]
+    [InlineData("Development", "http://localhost:3000", true, "http://localhost:3001/discovery", false)]
+    [InlineData("Development", "http://localhost:3000", true, "http://example.test/discovery", false)]
+    public void RestrictsDevelopmentHttp(string environment, string authority, bool optIn, string? metadata, bool allowed)
+    {
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = environment });
+        var settings = Settings();
+        settings["Security:Jwt:Authority"] = authority;
+        settings["Security:Jwt:AllowDevelopmentLoopbackHttp"] = optIn.ToString();
+        if (metadata != null) settings["Security:Jwt:MetadataAddress"] = metadata;
+        var config = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
+        if (!allowed)
+        {
+            Assert.Throws<InvalidOperationException>(() => builder.Services.AddChowkBeramSecurity(config, builder.Environment));
+            return;
+        }
+        builder.Services.AddChowkBeramSecurity(config, builder.Environment);
+        Assert.Throws<InvalidOperationException>(() => new ServiceCollection().AddChowkBeramSecurity(config));
+    }
+
     private static async Task<WebApplication> StartAsync(Provider provider, bool purpose = false)
     {
         var builder = WebApplication.CreateBuilder();
